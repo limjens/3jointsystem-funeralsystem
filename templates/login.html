@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funeral System | Eternal Grace Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Force flat design — no shadows, no gradients, but allow subtle color accents */
+    * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    body {
+      background-color: #030712;
+    }
+    /* custom transition for buttons only */
+    .btn-transition {
+      transition: all 0.2s ease;
+    }
+    /* custom image overlay blend - keeps it dark but adds visual depth */
+    .hero-image {
+      background-image: url('https://images.pexels.com/photos/259802/pexels-photo-259802.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+      background-size: cover;
+      background-position: center 30%;
+      position: relative;
+    }
+    .hero-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.75); /* gray-950 with opacity */
+      pointer-events: none;
+    }
+    /* Flat design elements */
+    .flat-card {
+      background-color: #111827; /* gray-900 */
+      border: 1px solid #1f2937; /* gray-800 */
+    }
+  </style>
+</head>
+<body class="bg-gray-950 antialiased">
+
+  <!-- Two-column layout: left side with image + brand, right side login panel -->
+  <div class="flex min-h-screen w-full">
+    
+    <!-- LEFT SIDE: Image + Vibrant Accent & Colors (No Sidebar) -->
+    <div class="hidden lg:flex lg:w-1/2 xl:w-2/3 hero-image relative flex-col justify-between p-10">
+      <!-- The image is applied via CSS, overlay already there. Adding some color accents inside -->
+      <div class="relative z-10 max-w-sm">
+        <div class="flex items-center gap-2 mb-6">
+          <!-- Color accent: amber-500 ring/border instead of gray -->
+          <div class="w-12 h-12 rounded-2xl bg-gray-900 border border-amber-500/50 flex items-center justify-center">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            </svg>
+          </div>
+          <span class="text-white font-semibold text-xl tracking-tight">Eternal<span class="text-amber-400">Grace</span></span>
+        </div>
+        
+        <h2 class="text-4xl font-bold text-white leading-tight tracking-tight">Compassionate <span class="text-amber-300">Care</span>,<br>Dignified <span class="text-amber-300">Memories</span></h2>
+        <p class="text-gray-300 text-base mt-4 leading-relaxed">Streamlined funeral management with respect, transparency, and modern coordination tools.</p>
+        
+        <!-- Accent colored status pills & badges -->
+        <div class="flex flex-wrap gap-3 mt-8">
+          <div class="flex items-center gap-2 bg-gray-900/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-gray-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs text-gray-200">24/7 Support</span>
+          </div>
+          <div class="flex items-center gap-2 bg-gray-900/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-gray-700">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-xs text-gray-200">Verified Records</span>
+          </div>
+          <div class="flex items-center gap-2 bg-gray-900/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-gray-700">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-xs text-gray-200">Fast Access</span>
+          </div>
+        </div>
+        
+        <!-- Testimonial / decorative quote with color -->
+        <div class="mt-12 pt-6 border-t border-gray-800/60">
+          <p class="text-gray-400 text-sm italic">“Bringing technology and empathy together for funeral professionals.”</p>
+          <div class="flex items-center gap-2 mt-2">
+            <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center">
+              <svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <span class="text-xs text-amber-400/80">Funeral Directors Association</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- bottom decorative with color hint -->
+      <div class="relative z-10 text-left">
+        <div class="flex gap-1">
+          <div class="w-12 h-0.5 bg-amber-500/60 rounded-full"></div>
+          <div class="w-6 h-0.5 bg-gray-700 rounded-full"></div>
+          <div class="w-3 h-0.5 bg-gray-800 rounded-full"></div>
+        </div>
+        <p class="text-gray-500 text-xs mt-3">Secure platform • ISO certified</p>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: Login Panel with rich accents and badge color variety -->
+    <div class="w-full lg:w-1/2 xl:w-1/3 flex items-center justify-center px-6 sm:px-8 py-12 bg-gray-950">
+      <div class="w-full max-w-md">
+        
+        <!-- Header with more vibrant touches -->
+        <div class="mb-7">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-gray-800 to-gray-900 border border-amber-500/30 flex items-center justify-center">
+              <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <span class="text-white font-semibold text-xl tracking-tight">Access<span class="text-amber-400">Portal</span></span>
+          </div>
+          <h2 class="text-3xl font-bold text-white tracking-tight">Welcome back</h2>
+          <p class="text-gray-400 text-sm mt-1.5">Sign in to manage services, records, and memorials</p>
+        </div>
+
+        <!-- Login Card: flat but with subtle border accent -->
+        <div class="bg-gray-900 rounded-2xl border border-gray-800 p-6 md:p-7 relative">
+          <!-- tiny accent line at top -->
+          <div class="absolute top-0 left-6 right-6 h-0.5 bg-amber-500/40 rounded-full"></div>
+          
+          <form method="POST" action="">
+            <!-- Username field with focus accent color -->
+            <div class="mb-5">
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">Username or email</label>
+              <input
+                type="text"
+                name="username"
+                placeholder="admin@eternalgrace.com"
+                class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:border-amber-500/70 focus:outline-none focus:ring-0 placeholder-gray-500 transition-all"
+              />
+            </div>
+
+            <!-- Password field -->
+            <div class="mb-5">
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="block text-sm font-medium text-gray-300">Password</label>
+              </div>
+              <input
+                type="password"
+                name="password"
+                placeholder="··········"
+                class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:border-amber-500/70 focus:outline-none focus:ring-0 placeholder-gray-500"
+              />
+            </div>
+
+            <!-- Primary action button with color accent (white bg but with amber hover) -->
+            <button
+              type="submit"
+              class="w-full bg-white text-gray-900 font-semibold py-2.5 rounded-xl text-sm btn-transition hover:bg-amber-50 active:bg-amber-100 flex items-center justify-center gap-2"
+            >
+              <span>Sign in</span>
+              <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+
+            <!-- Divider with more color -->
+            <div class="relative my-6">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-800"></div>
+              </div>
+              <div class="relative flex justify-center text-xs">
+                <span class="bg-gray-900 px-2 text-amber-400/70">Secure connection</span>
+              </div>
+            </div>
+
+
+
+  <!-- Simple PHP backend stub (no visible impact, preserves static behavior) -->
+  <?php if ($_SERVER['REQUEST_METHOD'] === 'POST'): ?>
+    <!-- No redirect or visible change — quiet static demo compatibility -->
+  <?php endif; ?>
+</body>
+</html>

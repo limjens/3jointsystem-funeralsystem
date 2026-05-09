@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Burials - Funeral System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-shadow: none !important;
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .table-row {
+      transition: all 0.2s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #1f2937;
+      border-radius: 3px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 3px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #6b7280;
+    }
+  </style>
+</head>
+<body class="bg-gray-950 min-h-screen flex">
+
+  <?php include __DIR__ . '/../includes/sidebar.php'; ?>
+
+  <main class="flex-1 ml-64 p-8 fade-in">
+
+    <!-- Top bar with stats -->
+    <div class="mb-8">
+      <div class="flex justify-between items-start">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-1 h-6 bg-amber-500 rounded-full"></div>
+            <h2 class="text-2xl font-bold text-white tracking-tight">Burials</h2>
+          </div>
+          <p class="text-gray-500 text-sm ml-3">Manage and track all burial records</p>
+        </div>
+        <?php if (in_array(get_role(), ['admin', 'staff'])): ?>
+        <a href="/funeral-system/add.php"
+          class="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 text-sm font-semibold px-5 py-2.5 rounded-xl transition-all duration-200 group"
+        >
+          <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Add Burial
+        </a>
+        <?php endif; ?>
+      </div>
+      
+      <!-- Quick stats -->
+      <div class="grid grid-cols-3 gap-4 mt-6">
+        <div class="bg-gray-900 rounded-xl border border-gray-800 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-500 text-xs uppercase tracking-wide">Total Records</span>
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2"><?= count($records) ?></p>
+        </div>
+        <div class="bg-gray-900 rounded-xl border border-gray-800 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-500 text-xs uppercase tracking-wide">Buried</span>
+            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">
+            <?= count(array_filter($records, fn($r) => ($r['status'] ?? '') === 'buried')) ?>
+          </p>
+        </div>
+        <div class="bg-gray-900 rounded-xl border border-gray-800 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-500 text-xs uppercase tracking-wide">Pending</span>
+            <svg class="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-bold text-white mt-2">
+            <?= count(array_filter($records, fn($r) => ($r['status'] ?? 'pending') === 'pending')) ?>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="mb-6 flex gap-3 items-center">
+      <div class="relative flex-1 max-w-md">
+        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input
+          type="text"
+          id="search"
+          placeholder="Search by name..."
+          oninput="searchRecords()"
+          class="search-input w-full bg-gray-900 border border-gray-700 text-white rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-amber-500/50 transition-colors placeholder-gray-600"
+        />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="filterStatus('all')" id="filter-all" class="px-3 py-2 rounded-lg text-xs font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition">All</button>
+        <button onclick="filterStatus('buried')" id="filter-buried" class="px-3 py-2 rounded-lg text-xs font-medium bg-gray-800 text-gray-300 hover:bg-emerald-900/50 hover:text-emerald-300 transition">Buried</button>
+        <button onclick="filterStatus('pending')" id="filter-pending" class="px-3 py-2 rounded-lg text-xs font-medium bg-gray-800 text-gray-300 hover:bg-yellow-900/50 hover:text-yellow-300 transition">Pending</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-gray-900 rounded-2xl border border-gray-800 overflow-hidden custom-scroll">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-800 bg-gray-900/50">
+              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Name</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Date of Death</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Funeral Date</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Actions</th>
+             </tr>
+          </thead>
+          <tbody id="records-table">
+            <?php if (empty($records)): ?>
+            <tr>
+              <td colspan="5" class="px-6 py-16 text-center">
+                <svg class="w-12 h-12 text-gray-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                </svg>
+                <p class="text-gray-500 text-sm">No burial records found</p>
+                <p class="text-gray-600 text-xs mt-1">Click "Add Burial" to create one</p>
+              </td>
+            </tr>
+            <?php else: ?>
+              <?php foreach ($records as $r): ?>
+              <tr class="border-b border-gray-800 hover:bg-gray-800/30 transition-colors table-row record-row" data-status="<?= $r['status'] ?? 'pending' ?>">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center">
+                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                      </svg>
+                    </div>
+                    <span class="font-medium text-white record-name"><?= htmlspecialchars($r['name']) ?></span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-gray-300"><?= htmlspecialchars($r['date_of_death'] ?? 'N/A') ?></td>
+                <td class="px-6 py-4 text-gray-300"><?= htmlspecialchars($r['funeral_date'] ?? 'N/A') ?></td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
+                    <?= ($r['status'] ?? 'pending') === 'buried' 
+                      ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-700/50' 
+                      : 'bg-yellow-900/50 text-yellow-300 border border-yellow-700/50' ?>">
+                    <span class="w-1.5 h-1.5 rounded-full mr-1.5 <?= ($r['status'] ?? 'pending') === 'buried' ? 'bg-emerald-400' : 'bg-yellow-400' ?>"></span>
+                    <?= htmlspecialchars($r['status'] ?? 'pending') ?>
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <a href="/funeral-system/view.php?id=<?= $r['person_id'] ?>"
+                      class="text-gray-400 hover:text-white text-xs transition px-2 py-1 rounded hover:bg-gray-700 inline-flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                      View
+                    </a>
+                    <?php if (in_array(get_role(), ['admin', 'staff'])): ?>
+                    <a href="/funeral-system/edit.php?id=<?= $r['person_id'] ?>"
+                      class="text-gray-400 hover:text-blue-400 text-xs transition px-2 py-1 rounded hover:bg-gray-700 inline-flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                      </svg>
+                      Edit
+                    </a>
+                    <?php endif; ?>
+                    <?php if (get_role() === 'admin'): ?>
+                    <form method="POST" action="" onsubmit="return confirm('⚠️ Warning: This action cannot be undone. Delete this burial record?')" class="inline">
+                      <input type="hidden" name="delete_id" value="<?= $r['person_id'] ?>">
+                      <button type="submit" class="text-gray-400 hover:text-red-400 text-xs transition px-2 py-1 rounded hover:bg-red-900/20 inline-flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Delete
+                      </button>
+                    </form>
+                    <?php endif; ?>
+                  </div>
+                </td>
+              </tr>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function searchRecords() {
+      const query = document.getElementById('search').value.toLowerCase();
+      const rows = document.querySelectorAll('.record-row');
+      const currentFilter = document.querySelector('[data-active-filter]')?.dataset.activeFilter || 'all';
+      
+      rows.forEach(row => {
+        const name = row.querySelector('.record-name').textContent.toLowerCase();
+        const status = row.dataset.status;
+        const matchesSearch = name.includes(query);
+        const matchesFilter = currentFilter === 'all' || status === currentFilter;
+        
+        row.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+      });
+    }
+    
+    let currentFilter = 'all';
+    
+    function filterStatus(status) {
+      currentFilter = status;
+      const rows = document.querySelectorAll('.record-row');
+      
+      // Update active button styling
+      ['all', 'buried', 'pending'].forEach(s => {
+        const btn = document.getElementById(`filter-${s}`);
+        if (btn) {
+          if (s === status) {
+            btn.classList.remove('bg-gray-800', 'text-gray-300');
+            btn.classList.add('bg-gray-700', 'text-white');
+            btn.dataset.activeFilter = status;
+          } else {
+            btn.classList.remove('bg-gray-700', 'text-white');
+            btn.classList.add('bg-gray-800', 'text-gray-300');
+            delete btn.dataset.activeFilter;
+          }
+        }
+      });
+      
+      // Apply filter
+      const searchQuery = document.getElementById('search').value.toLowerCase();
+      rows.forEach(row => {
+        const rowStatus = row.dataset.status;
+        const name = row.querySelector('.record-name').textContent.toLowerCase();
+        const matchesFilter = status === 'all' || rowStatus === status;
+        const matchesSearch = name.includes(searchQuery);
+        
+        row.style.display = (matchesFilter && matchesSearch) ? '' : 'none';
+      });
+    }
+  </script>
+
+</body>
+</html>
